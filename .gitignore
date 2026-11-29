@@ -1,0 +1,31 @@
+.DS_Store
+Thumbs.db
+*.log
+mes_reponses/
+# macOS
+.DS_Store
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+.venv/
+
+# Node.js
+node_modules/
+
+# MongoDB
+mongodb_data/
+mongo_data/
+
+# Travaux personnels
+mes_reponses/
+
+# Corrections privées
+corrections_privees/
+
+# Fichiers temporaires
+*.log

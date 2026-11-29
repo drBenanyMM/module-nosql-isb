@@ -1,0 +1,16 @@
+[
+  {
+    "code": "MOD_NOSQL",
+    "intitule": "Cours de NoSQL",
+    "volume_horaire": 36,
+    "semestre": "S5",
+    "professeur": "EL BENANY"
+  },
+  {
+    "code": "MOD_PY",
+    "intitule": "Cours de Python",
+    "volume_horaire": 42,
+    "semestre": "S5",
+    "professeur": "EL BENANY"
+  }
+]

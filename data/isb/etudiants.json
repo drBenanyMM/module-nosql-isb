@@ -1,0 +1,7 @@
+[
+  { "matricule": "ISB001", "nom": "Diallo", "prenom": "Aminata", "filiere": "Informatique", "niveau": "L3" },
+  { "matricule": "ISB002", "nom": "Ould Ahmed", "prenom": "Mohamed", "filiere": "Informatique", "niveau": "L3" },
+  { "matricule": "ISB003", "nom": "Ba", "prenom": "Fatima", "filiere": "Réseaux et Télécoms", "niveau": "L3" },
+  { "matricule": "ISB004", "nom": "Sy", "prenom": "Oumar", "filiere": "Informatique", "niveau": "L3" },
+  { "matricule": "ISB005", "nom": "Mint Salem", "prenom": "Khadija", "filiere": "Data Science", "niveau": "M1" }
+]
