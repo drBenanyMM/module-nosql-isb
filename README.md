@@ -1,163 +1,200 @@
 # Bases de données NoSQL — ISB
 
-**Master 1 Intelligence Artificielle · Année universitaire 2026–2027**  
-**Enseignant : Dr. Mohamed Mahmoud EL BENANY**
+**Établissement :** International School of Business (ISB) — Nouakchott  
+**Formation :** Master 1 Intelligence Artificielle · Année universitaire 2026–2027  
+**Volume horaire :** 39 h (CM : 18 h · TD : 9 h · TP : 9 h · Projet : 3 h)  
+**Enseignant responsable :** Dr. Mohamed Mahmoud EL BENANY  
 
 [![GitHub](https://img.shields.io/badge/GitHub-module--nosql--isb-181717?logo=github)](https://github.com/drBenanyMM/module-nosql-isb)
 
-## 1. Présentation
+---
 
-Ce dépôt constitue l'espace pédagogique du module. Il rassemble les cours, guides, données, travaux pratiques et corrections publiées progressivement pendant les 12 semaines. Consultez-le avant chaque séance.
+## 1. Présentation et Objectifs d'Apprentissage
 
-### Objectifs
+Ce dépôt constitue l'espace pédagogique officiel du module **Bases de données NoSQL**. Il centralise le support de référence, les cours magistraux, les fiches de travaux dirigés, les travaux pratiques, les jeux de données et les consignes du projet. Consultez-le et mettez-le à jour (`git pull`) avant chaque séance.
 
-- Comprendre les limites du relationnel et les familles NoSQL.
-- Distinguer serveur, client, base, collection, document, JSON et BSON.
-- Interroger MongoDB, filtrer, projeter, agréger et analyser les données.
-- Comprendre les index, la réplication, le partitionnement et la cohérence.
-- Découvrir Redis, Cassandra, Neo4j et les bases vectorielles.
-- Reproduire les expériences et justifier les résultats obtenus.
+À l'issue de ce module, l'étudiant sera capable de :
+1. **Expliquer les limites du modèle relationnel** face au passage à l'échelle, au décalage d'impédance et à la variété des données.
+2. **Raisonner sur les systèmes distribués** : réplication, partitionnement (hachage cohérent), théorèmes **CAP** et **PACELC**, quorums et horloges vectorielles.
+3. **Comparer les moteurs de stockage** (**B-arbres** vs **LSM-trees**) et leurs conséquences sur les performances en lecture/écriture.
+4. **Choisir la famille NoSQL adaptée** à un besoin applicatif et justifier ce choix.
+5. **Modéliser des données orientées documents, colonnes ou graphes** à partir des requêtes de l'application (*Query-Driven Modeling*).
+6. **Écrire des requêtes complexes** avec Redis, le langage de requête et d'agrégation de **MongoDB**, **CQL** (Cassandra) et **Cypher** (Neo4j).
+7. **Déployer et interroger ces systèmes dans des conteneurs Docker** et depuis **Python** (`redis`, `pymongo`, `cassandra-driver`, `neo4j`).
+8. **Concevoir une architecture de persistance polyglotte**, incluant le stockage et la recherche de vecteurs (*embeddings*) pour des applications d'IA (RAG).
 
-## 2. Démarrage rapide
+---
 
-Prérequis : notions de bases de données, SQL, terminal et programmation. Installer Git, VS Code et un environnement MongoDB selon les guides suivants.
+## 2. Démarrage Rapide (Environnement Docker & Données)
 
-- [Guide d'installation PDF (macOS, Linux, WSL, Windows)](00-environnement/guide_installation_mongodb.pdf)
-- [Installation et configuration](00-environnement/INSTALL.md)
-- [Configuration Docker Compose](00-environnement/docker-compose.yml)
+**Prérequis matériels et logiciels :** Un poste disposant d'au moins **8 Go de RAM**, Git, VS Code, Docker (ou Docker Desktop) et Python 3.10+.
 
-Deux approches sont possibles : installation native ou Docker. Ne démarrez pas deux serveurs sur le même port. Docker Desktop ou un moteur compatible avec Compose est nécessaire pour la seconde approche.
+* [Guide complet d'installation Docker & importation `mongoimport`](00-environnement/00_INSTALLATION_ET_IMPORT_DOCKER.md)
+* [Guide d'installation PDF (macOS, Linux, WSL, Windows)](00-environnement/guide_installation_mongodb.pdf)
+* [Configuration Docker Compose](00-environnement/docker-compose.yml)
 
-### Télécharger le dépôt (une seule fois)
-
+### 2.1 Cloner le dépôt (une seule fois)
 ```bash
-git clone https://github.com/drBenanyMM/module-nosql-isb.git
+git clone [https://github.com/drBenanyMM/module-nosql-isb.git](https://github.com/drBenanyMM/module-nosql-isb.git)
 cd module-nosql-isb
 code .
+
 ```
 
-Si `code` n'est pas disponible, ouvrir le dossier depuis VS Code.
+### 2.2 Démarrer les conteneurs et importer les données
 
-### Démarrer l'environnement Docker
-
-Depuis la racine du dépôt :
+Depuis la racine du dépôt `module-nosql-isb` :
 
 ```bash
+# 1. Démarrer MongoDB et Mongo-Express en arrière-plan
 docker compose -f 00-environnement/docker-compose.yml up -d
 docker compose -f 00-environnement/docker-compose.yml ps
-```
 
-Suivre ensuite les instructions d'importation du guide INSTALL. Examiner les scripts avant exécution : une réimportation peut modifier les données selon les options utilisées.
-
-```bash
+# 2. Suivre la procédure d'importation détaillée dans 00-environnement/00_INSTALLATION_ET_IMPORT_DOCKER.md
+# puis ouvrir le shell interactif mongosh :
 docker exec -it isb-mongodb mongosh -u admin --authenticationDatabase admin -p
+
 ```
 
-Saisir le mot de passe pédagogique configuré localement. Dans `mongosh` :
+Dans `mongosh`, sélectionnez la base `isb` et vérifiez les collections chargées :
 
 ```javascript
-show dbs
+use isb
+show collections
+db.restaurants.countDocuments() // Attendu : 25 359 documents
+db.movies.countDocuments()      // Attendu : > 36 000 documents
+
 ```
 
-Sélectionner la base et les collections avec leur casse exacte, conformément au guide d'importation. Vérifier leur contenu avant de commencer le TP.
+---
 
-## 3. Ressources disponibles
+## 3. Ressources Disponibles
 
-| Ressource | Accès |
-|---|---|
-| CM01 — Du relationnel au NoSQL | [PDF](cm/CM01_Du_relationnel_au_NoSQL.pdf) |
-| Supports de cours | [Dossier CM](cm/) |
-| TP0 — Prise en main | [Énoncé](tp/TP0_Prise_en_main_ISB/README.md) |
-| Fondamentaux, curseurs et batches | [Mini-cours](tp/TP0_Prise_en_main_ISB/00_PREREQUIS_FONDAMENTAUX_CURSEURS_BATCH.md) |
-| Find, filtres et projections | [Mini-cours](tp/TP0_Prise_en_main_ISB/01_MINICOURS_FIND_FILTRES_PROJECTIONS.md) |
-| Infographie MongoDB | [Image](tp/TP0_Prise_en_main_ISB/Infographie_MongoDB.png) |
-| TP1 — Find, filtrage et projection | [Travail à faire](tp/TP01_Find_Filtres_Projections/TP1_A_FAIRE.md) |
-| Données ISB | [JSON](data/isb/) |
-| Restaurants | [Dataset JSON](data/restaurants.json) |
+### Support de Référence & Cours Magistraux (`cm/`)
 
-## 4. Progression prévisionnelle
+| Ressource | Description | Accès |
+| --- | --- | --- |
+| **Support officiel complet** | Polycopié complet du module (CM, TD, TP, Projet, Annexes) | [PDF](https://www.google.com/search?q=cm/Support_Cours_NoSQL_ISB_2026-2027.pdf) |
+| **CM 01 — Du relationnel au NoSQL** | Limites du relationnel, agrégats et les 4 familles NoSQL | [PDF](https://www.google.com/search?q=cm/CM01_Du_relationnel_au_NoSQL.pdf) |
+| **CM 05.1 — Prérequis internes MongoDB** | Anatomie BSON, curseurs (`FindCursor`), *batching* et `.explain()` | [Markdown](https://www.google.com/search?q=cm/CM05_MongoDB_Documents_Requetes/01_PREREQUIS_INTERNES_CURSEURS_EXPLAIN.md) |
+| **CM 05.2 — `find()`, filtres et projections** | Opérateurs de sélection, structures imbriquées, `$elemMatch`, `$slice` | [Markdown](https://www.google.com/search?q=cm/CM05_MongoDB_Documents_Requetes/02_COURS_FIND_FILTRES_ET_PROJECTIONS.md) |
+| **CM 05.3 — CRUD, Agrégation, Index & Schéma** | Mises à jour atomiques, pipeline d'agrégation, règle ESR, `$jsonSchema` | [Markdown](https://www.google.com/search?q=cm/CM05_MongoDB_Documents_Requetes/03_COURS_CRUD_AGREGATION_INDEX_SCHEMA.md) |
+| **Infographie MongoDB** | Synthèse visuelle du modèle document et des opérations | [Image PNG](https://www.google.com/search?q=cm/CM05_MongoDB_Documents_Requetes/Infographie_MongoDB.png) |
 
-Le calendrier ci-dessous est indicatif et sera ajusté à la progression effective du cours. La disponibilité d'une ressource ne signifie pas que la séance correspondante a déjà eu lieu.
+### Travaux Pratiques (`tp/`)
 
-| Semaine | Thème | Ressources / activités |
-|---|---|---|
-| S01 | Architecture NoSQL et prise en main | [CM01](cm/CM01_Du_relationnel_au_NoSQL.pdf), [TP0](tp/TP0_Prise_en_main_ISB/) |
-| S02 | Lecture, filtrage, projection | [TP1](tp/TP01_Find_Filtres_Projections/TP1_A_FAIRE.md) |
-| S03 | Agrégation et statistiques | À venir |
-| S04 | Systèmes distribués et cohérence | À venir |
-| S05 | Stockage et indexation | À venir |
-| S06 | Redis | À venir |
-| S07 | MongoDB : performance et transactions | À venir |
-| S08 | Réplication et sharding | À venir |
-| S09 | Cassandra | À venir |
-| S10 | Neo4j et graphes | À venir |
-| S11 | Bases vectorielles et RAG | À venir |
-| S12 | Projet intégrateur et synthèse | À venir |
+| Ressource | Description | Accès |
+| --- | --- | --- |
+| **TP 1.1 — Pratique `find()`, tri & pagination** | Exercices guidés et corrigés sur `restaurants` et `movies` | [Markdown](https://www.google.com/search?q=tp/TP1_Redis_et_MongoDB/01_PRATIQUE_FIND_TRI_PAGINATION.md) |
+| **TP 1.2 — Pratique opérateurs & tableaux** | Exercices guidés sur `$in`, `$regex`, `$elemMatch`, `$all`, `$size`, `$slice` | [Markdown](https://www.google.com/search?q=tp/TP1_Redis_et_MongoDB/02_PRATIQUE_OPERATEURS_ET_TABLEAUX.md) |
+| **TP 1 — Travail à faire (Rendu)** | Énoncé des exercices à réaliser et rendre | [Markdown](https://www.google.com/search?q=tp/TP1_Redis_et_MongoDB/TP1_A_FAIRE.md) |
+| **Corrections TP 1** | Scripts de référence commentés | [Dossier](https://www.google.com/search?q=tp/TP1_Redis_et_MongoDB/corrections/) |
 
-## 5. Jeux de données
+---
 
-| Dataset | Contenu | Objectif |
-|---|---|---|
-| ISB | Étudiants, professeurs, modules | Modélisation et premières requêtes |
-| Restaurants | Restaurants et inspections | Filtres, tableaux, agrégations |
-| Autres datasets | Selon les prochains TP | Analyse et systèmes spécialisés |
+## 4. Planning Officiel des Séances (S1 à S23 — 39 h)
 
-Source du dataset restaurants : [F.-X. Jollois](https://fxjollois.github.io/donnees/restaurants.json). L'effectif attendu est de 25 359 documents ; vérifier après importation. Ne jamais utiliser de données personnelles réelles dans les exercices publics.
+| Séances | Type | Chapitre / Thème | Ressources associées |
+| --- | --- | --- | --- |
+| **S1** | CM | **Ch. 1** — Du relationnel au NoSQL | [CM01](https://www.google.com/search?q=cm/CM01_Du_relationnel_au_NoSQL.pdf) |
+| **S2 – S3** | CM | **Ch. 2** — Bases de données distribuées (CAP, PACELC, quorums) | [Support PDF (p. 7)](https://www.google.com/search?q=cm/Support_Cours_NoSQL_ISB_2026-2027.pdf) |
+| **S4** | TD | **TD 1** — Relationnel ou NoSQL ? Dénormalisation et CAP | [Support PDF (p. 45)](https://www.google.com/search?q=cm/Support_Cours_NoSQL_ISB_2026-2027.pdf) |
+| **S5** | CM | **Ch. 3** — Stockage et indexation (B-arbres vs LSM-trees) | [Support PDF (p. 13)](https://www.google.com/search?q=cm/Support_Cours_NoSQL_ISB_2026-2027.pdf) |
+| **S6** | TD | **TD 2** — Partitionnement, quorums, horloges et LSM | [Support PDF (p. 47)](https://www.google.com/search?q=cm/Support_Cours_NoSQL_ISB_2026-2027.pdf) |
+| **S7** | CM | **Ch. 4** — Bases clé-valeur : Redis | [Support PDF (p. 17)](https://www.google.com/search?q=cm/Support_Cours_NoSQL_ISB_2026-2027.pdf) |
+| **S8 – S9** | CM | **Ch. 5** — Bases orientées documents : MongoDB | [Parcours CM05](https://www.google.com/search?q=cm/CM05_MongoDB_Documents_Requetes/) |
+| **S10** | TD | **TD 3** — Modélisation et requêtes MongoDB | [Support PDF (p. 49)](https://www.google.com/search?q=cm/Support_Cours_NoSQL_ISB_2026-2027.pdf) |
+| **S11** | TP | **TP 1** — Redis et MongoDB : premiers pas (3 h) | [Dossier TP1](https://www.google.com/search?q=tp/TP1_Redis_et_MongoDB/) |
+| **S12** | CM | **Ch. 6** — MongoDB distribué (Replica Set & Sharding) | [Support PDF (p. 27)](https://www.google.com/search?q=cm/Support_Cours_NoSQL_ISB_2026-2027.pdf) |
+| **S13** | TP | **TP 2** — MongoDB : agrégation, index et réplication (3 h) | [Support PDF (p. 63)](https://www.google.com/search?q=cm/Support_Cours_NoSQL_ISB_2026-2027.pdf) |
+| **S14 – S15** | CM | **Ch. 7** — Bases orientées colonnes : Cassandra | [Support PDF (p. 31)](https://www.google.com/search?q=cm/Support_Cours_NoSQL_ISB_2026-2027.pdf) |
+| **S16** | TD | **TD 4** — Modélisation Cassandra | [Support PDF (p. 51)](https://www.google.com/search?q=cm/Support_Cours_NoSQL_ISB_2026-2027.pdf) |
+| **S17** | CM | **Ch. 8** — Bases orientées graphes : Neo4j | [Support PDF (p. 35)](https://www.google.com/search?q=cm/Support_Cours_NoSQL_ISB_2026-2027.pdf) |
+| **S18** | TD | **TD 5** — Modélisation de graphes et Cypher | [Support PDF (p. 53)](https://www.google.com/search?q=cm/Support_Cours_NoSQL_ISB_2026-2027.pdf) |
+| **S19** | TP | **TP 3** — Cassandra et Neo4j (3 h) | [Support PDF (p. 65)](https://www.google.com/search?q=cm/Support_Cours_NoSQL_ISB_2026-2027.pdf) |
+| **S20** | CM | **Ch. 9** — Choisir et combiner : persistance polyglotte et bases vectorielles | [Support PDF (p. 39)](https://www.google.com/search?q=cm/Support_Cours_NoSQL_ISB_2026-2027.pdf) |
+| **S21** | TD | **TD 6** — Étude de cas : architecture polyglotte et recherche vectorielle | [Support PDF (p. 55)](https://www.google.com/search?q=cm/Support_Cours_NoSQL_ISB_2026-2027.pdf) |
+| **S22 – S23** | Projet | Lancement, suivi et **Soutenances du Projet** | [Dossier Projet](https://www.google.com/search?q=projet/) · [Support PDF (p. 69)](https://www.google.com/search?q=cm/Support_Cours_NoSQL_ISB_2026-2027.pdf) |
 
-## 6. Clients et serveurs
+---
 
-| Type de client | Exemple |
-|---|---|
-| CLI | mongosh |
-| GUI | MongoDB Compass |
-| Web | mongo-express, si configuré |
-| API | Service HTTP intermédiaire |
-| Programme | Python/PyMongo, Java ou JavaScript avec pilote MongoDB |
+## 5. Modalités d'Évaluation
 
-Le serveur `mongod` gère les données. Les clients communiquent avec lui directement via le protocole MongoDB ou indirectement via une application/API. Pour les TP concernés, utiliser au moins deux clients et comparer les résultats.
+Conformément au guide du cours (`Support_Cours_NoSQL_ISB_2026-2027.pdf`, pp. iii–iv) :
 
-## 7. Travail hebdomadaire avec Git
+* **Contrôle continu (20 %) :** Comptes rendus des trois séances de Travaux Pratiques (**TP 1**, **TP 2** et **TP 3**).
+* **Projet applicatif en binôme (30 %) :** Conception et réalisation d'une application à persistance polyglotte (au moins deux systèmes NoSQL, volume $\ge 1$ million d'éléments, déploiement Docker Compose, benchmarks) — code, rapport (10 pages max.) et soutenance avec démonstration en direct.
+* **Examen final (50 %) :** Épreuve écrite de 2 heures (documents non autorisés, sujet type disponible en Annexe B du support officiel).
 
-Avant chaque séance, depuis la racine du dépôt :
+---
+
+## 6. Jeux de Données (`data/`)
+
+| Dataset | Emplacement | Volumétrie attendue | Usage pédagogique |
+| --- | --- | --- | --- |
+| **ISB** | [`data/isb/`](https://www.google.com/search?q=data/isb/) (`etudiants.json`, `modules.json`, `professeurs.json`) | Collections académiques | Modélisation, jointures `$lookup` et préparation à l'examen (Annexe B.3) |
+| **Restaurants** | [`data/restaurants.json`](https://www.google.com/search?q=data/restaurants.json) | **25 359** documents | Filtres imbriqués, tableaux (`grades`), `$elemMatch`, `$slice` |
+| **Movies** | [`data/movies.json`](https://www.google.com/search?q=data/movies.json) | **> 36 000** documents | Opérateurs d'ensemble (`$all`, `$size`), tris, pagination et indexation |
+
+---
+
+## 7. Clients MongoDB et Architecture d'Accès
+
+| Type de client | Outil / Exemple | Usage recommandé |
+| --- | --- | --- |
+| **CLI (Shell interactif)** | `mongosh` | Administration, prototypage rapide de requêtes et `.explain()` |
+| **Interface Web** | `mongo-express` (`http://localhost:8081`) | Inspection visuelle rapide des bases et collections |
+| **GUI Desktop** | MongoDB Compass | Exploration graphique des schémas, constructeur visuel de pipelines |
+| **Programme / API** | Python (`pymongo`) | Chargement massif, scripts reproductibles et applications IA |
+
+---
+
+## 8. Travail Hebdomadaire avec Git et Méthode de Rendu
+
+### 8.1 Synchronisation avant chaque séance
+
+Depuis la racine du dépôt `module-nosql-isb` :
 
 ```bash
 git status
 git pull --ff-only origin main
+
 ```
 
-Créer un espace personnel :
+Créez votre répertoire de travail personnel (ignoré par Git afin d'éviter tout conflit lors des mises à jour du cours) :
 
 ```bash
 mkdir -p mes_reponses
+
 ```
 
-Conserver les réponses dans ce dossier ignoré par Git. Ne pas modifier les supports officiels pour éviter les conflits. Attention : un dossier ignoré n'est ni sauvegardé ni transmis par Git ; conserver une copie de vos travaux.
+*Note : Un dossier ignoré par Git n'est pas sauvegardé sur le dépôt distant ; pensez à conserver une sauvegarde personnelle de vos scripts.*
 
-## 8. Méthode de travail et rendu
+### 8.2 Méthode de travail et écriture de scripts `.js`
 
-Pour chaque exercice : comprendre la question, prédire le résultat, écrire la requête, l'exécuter, observer puis justifier le résultat.
+Pour chaque exercice : **comprendre la question $\rightarrow$ prédire le résultat $\rightarrow$ écrire la requête $\rightarrow$ exécuter $\rightarrow$ observer et justifier** (notamment via `.explain("executionStats")`).
 
-Préparer un fichier `.js` exécutable dans mongosh, accompagné des résultats et explications demandés. Les commandes interactives `use` et `show` ne sont pas du JavaScript standard : dans un script, employer `db.getSiblingDB()` et `db.getCollectionNames()`.
+Lorsque vous rédigez un fichier `.js` destiné à être exécuté en mode non interactif (`mongosh < mon_script.js`), remplacez les commandes shell interactives `use` et `show` par leurs équivalents JavaScript standard :
 
-Les dates limites, barèmes et modalités de dépôt seront annoncés par l'enseignant. En attendant, conserver les réponses localement. Ne pas publier les devoirs dans le dépôt officiel. Les corrections des devoirs évalués seront diffusées après la clôture des rendus.
+```javascript
+const db = db.getSiblingDB("isb");
+printjson(db.getCollectionNames());
 
-## 9. Sécurité et bonnes pratiques
-
-- Les identifiants pédagogiques publics ne doivent jamais être réutilisés en production.
-- Limiter les ports des services locaux à l'interface loopback lorsque possible ; ne pas exposer MongoDB ou mongo-express sur Internet.
-- Ne jamais publier de secrets, de fichiers `.env` ou de données personnelles.
-- Ne pas supprimer les volumes Docker sans sauvegarde : `docker compose down -v` peut effacer les données.
-- Signaler les erreurs avec la commande utilisée, le résultat et la version du logiciel, sans communiquer de secrets.
-
-## 10. Références et assistance
-
-- [Documentation MongoDB](https://www.mongodb.com/docs/)
-- [Documentation mongosh](https://www.mongodb.com/docs/mongodb-shell/)
-- [Docker Compose](https://docs.docker.com/compose/)
-- [Git](https://git-scm.com/doc)
-
-Pour les questions pédagogiques, utiliser le canal de communication annoncé en cours. Pour les anomalies techniques, fournir une description reproductible.
+```
 
 ---
 
-**Dépôt évolutif — 2026–2027.** Les ressources seront complétées au fil des séances.
+## 9. Sécurité et Bonnes Pratiques
+
+* **Identifiants pédagogiques :** Les mots de passe locaux du TP ne doivent jamais être réutilisés en production ni exposés sur Internet.
+* **Volumes Docker :** Ne lancez jamais `docker compose down -v` sans sauvegarde préalable, sous peine d'effacer définitivement toutes vos bases de données.
+* **Assistance technique :** En cas de blocage, signalez le problème en fournissant systématiquement la commande exécutée, le message d'erreur complet et la version de votre environnement (`docker --version`), sans divulguer de secrets.
+
+---
+
+## 10. Références Officielles
+
+* [Documentation officielle MongoDB](https://www.mongodb.com/docs/)
+* [Documentation du shell `mongosh](https://www.mongodb.com/docs/mongodb-shell/)`
+* [Documentation PyMongo](https://pymongo.readthedocs.io/)
+* [Documentation Docker Compose](https://docs.docker.com/compose/)
