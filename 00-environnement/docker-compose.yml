@@ -11,7 +11,7 @@ services:
       MONGO_INITDB_DATABASE: isb
     volumes:
       - mongodb_data:/data/db
-      - ../data/isb:/data/isb:ro
+      - ../data:/data/import:ro
     networks:
       - isb-network
 
